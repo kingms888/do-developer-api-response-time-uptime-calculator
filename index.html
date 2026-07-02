@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+  <title>Developer API Response Time & Uptime Calculator</title>
+  <meta name="description" content="Free, browser‑based API response time & uptime calculator. Check latency, availability, and reliability metrics instantly. No server, no API key needed.">
+  <meta name="keywords" content="api response time calculator, api uptime checker, developer tools, latency test, availability calculator">
+  <meta name="author" content="DevTool Studio">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://devtoolstudio.example/api-uptime-calc">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Developer API Response Time & Uptime Calculator">
+  <meta property="og:description" content="Check API latency & uptime from your browser. Free, instant, no sign‑up.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://devtoolstudio.example/api-uptime-calc">
+  <meta property="og:locale" content="en_US">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f6f9fc;
+      color: #1a2634;
+      line-height: 1.5;
+      padding: 1rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    header {
+      text-align: center;
+      padding: 1.5rem 0 0.5rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(145deg, #0b2b4a, #1d4e6e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: #3d556b;
+      margin-top: 0.25rem;
+      font-size: 1.1rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(0, 20, 40, 0.08);
+      padding: 1.8rem 1.5rem;
+      margin: 1.5rem 0;
+      transition: box-shadow 0.2s;
+    }
+
+    .card-soft {
+      background: #f0f4fa;
+      border: 1px solid #e2e9f2;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+    }
+
+    @media (max-width: 700px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+      }
+      header h1 {
+        font-size: 1.6rem;
+      }
+      .card {
+        padding: 1.2rem;
+      }
+    }
+
+    .input-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+      color: #1f3a4f;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #cbd8e6;
+      border-radius: 14px;
+      font-size: 1rem;
+      background: white;
+      transition: 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2b6f9c;
+      box-shadow: 0 0 0 3px rgba(43, 111, 156, 0.2);
+    }
+
+    .btn {
+      background: #1d4e6e;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.8rem;
+      font-size: 1.05rem;
+      font-weight: 500;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 8px rgba(0,30,60,0.1);
+    }
+
+    .btn:hover {
+      background: #123a52;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0,30,60,0.15);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #1d4e6e;
+      color: #1d4e6e;
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: #e6eff7;
+      transform: none;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .result-panel {
+      background: #eef4fa;
+      border-radius: 18px;
+      padding: 1.2rem;
+      margin-top: 1.2rem;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid #d6e2ee;
+    }
+
+    .stat-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .stat-label {
+      font-weight: 450;
+      color: #1d3b53;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      background: #1d4e6e;
+      color: white;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      display: inline-block;
+    }
+
+    .affiliate-section {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .affiliate-link {
+      background: #f1f6fd;
+      padding: 0.6rem 1.2rem;
+      border-radius: 40px;
+      text-decoration: none;
+      color: #1d4e6e;
+      font-weight: 500;
+      border: 1px solid #d1e0ef;
+      transition: 0.15s;
+    }
+
+    .affiliate-link:hover {
+      background: #e2edf9;
+      border-color: #aac0d6;
+    }
+
+    .ad-placeholder {
+      background: #f7faff;
+      border: 1px dashed #b8cee4;
+      border-radius: 20px;
+      padding: 1rem 1.2rem;
+      text-align: center;
+      color: #3f627f;
+      font-size: 0.9rem;
+    }
+
+    .privacy-note {
+      font-size: 0.8rem;
+      color: #5f7a92;
+      background: #eef3f9;
+      padding: 0.6rem 1rem;
+      border-radius: 30px;
+      display: inline-block;
+      margin-top: 1.5rem;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 1.5rem 0 0.5rem;
+      text-align: center;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .inline-metrics {
+      font-size: 0.9rem;
+      background: #eaf0f7;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>⚡ API Response Time & Uptime Calculator</h1>
+    <p>Measure latency, availability & reliability — all in your browser</p>
+  </header>
+
+  <!-- Main tool card -->
+  <div class="card">
+    <div class="grid-2">
+      <!-- Left: input / controls -->
+      <div>
+        <div class="input-group">
+          <label for="apiUrl">API endpoint URL <span style="font-weight:400;">(HTTPS required)</span></label>
+          <input type="url" id="apiUrl" placeholder="https://api.example.com/health" value="https://jsonplaceholder.typicode.com/todos/1">
+        </div>
+
+        <div class="input-group">
+          <label for="sampleCount">Number of probes</label>
+          <select id="sampleCount">
+            <option value="3">3 (quick check)</option>
+            <option value="5" selected>5 (standard)</option>
+            <option value="10">10 (detailed)</option>
+          </select>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn" id="runTestBtn">▶ Run test</button>
+          <button class="btn btn-outline" id="clearBtn">Clear results</button>
+        </div>
+
+        <p style="margin-top: 1rem; font-size:0.9rem; color:#3d5e79;">
+          <span>🔒 All requests are made from your browser. No data stored on servers.</span>
+        </p>
+      </div>
+
+      <!-- Right: results -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+          <h3 style="font-weight: 500; color:#1f3a4f;">📊 Results</h3>
+          <span id="statusBadge" class="badge">Ready</span>
+        </div>
+        <div id="resultContainer" class="result-panel" style="min-height: 140px;">
+          <div style="color:#3d5e79;">Click "Run test" to measure response times and uptime.</div>
+          <div style="margin-top: 0.6rem; font-size:0.9rem;">Sample output will appear here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Affiliate / resource section -->
+  <div class="card card-soft">
+    <div class="affiliate-section">
+      <div>
+        <h3 style="font-weight: 500; margin-bottom: 0.25rem;">🚀 Monitor your APIs like a pro</h3>
+        <p style="color:#2c4b66;">Uptime monitoring, alerting, and analytics from trusted providers.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+        <a href="#" class="affiliate-link" target="_blank" rel="noopener noreferrer">Better Uptime →</a>
+        <a href="#" class="affiliate-link" target="_blank" rel="noopener noreferrer">Pingdom</a>
+        <a href="#" class="affiliate-link" target="_blank" rel="noopener noreferrer">Checkly</a>
+        <span style="font-size:0.8rem; color:#5c7d99; align-self:center;">(affiliate)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ad placeholder (visible) -->
+  <div class="ad-placeholder">
+    <span>📢 Ad place • Developer API tooling • <span style="font-weight:500;">Your brand here</span> (sponsored)</span>
+  </div>
+
+  <!-- Privacy note + lightweight event reporting -->
+  <div class="flex-between">
+    <div class="privacy-note">
+      🔍 Events may be counted anonymously for product improvement. No personal data collected.
+    </div>
+    <span class="inline-metrics" id="eventDummy">📡 metrics: idle</span>
+  </div>
+
+  <footer>
+    <p style="font-size:0.8rem; color:#5f7a92;">Developer API Response Time & Uptime Calculator • built for devs • v1.0</p>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // ---------- lightweight event reporter ----------
+    window.reportEvent = function(name, payload) {
+      const endpoint = window.ORGANISM_METRICS_ENDPOINT;
+      if (!endpoint || typeof endpoint !== 'string') {
+        // silently ignore if not configured
+        return;
+      }
+      try {
+        const body = JSON.stringify({ event: name, payload: payload || {}, timestamp: new Date().toISOString() });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(endpoint, body);
+        } else {
+          fetch(endpoint, { method: 'POST', body, keepalive: true, credentials: 'omit' }).catch(() => {});
+        }
+      } catch (e) {
+        // noop
+      }
+    };
+
+    // optional: set a dummy endpoint for demo (not sending anywhere)
+    // window.ORGANISM_METRICS_ENDPOINT = 'https://example.com/metrics';  // (disabled for local)
+
+    // UI elements
+    const apiUrlInput = document.getElementById('apiUrl');
+    const sampleCountSelect = document.getElementById('sampleCount');
+    const runBtn = document.getElementById('runTestBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const resultContainer = document.getElementById('resultContainer');
+    const statusBadge = document.getElementById('statusBadge');
+    const eventDummy = document.getElementById('eventDummy');
+
+    // ---------- core calculator ----------
+    async function runLatencyTest(url, count) {
+      if (!url || url.trim() === '') {
+        throw new Error('Please enter a valid API URL.');
+      }
+      let testUrl = url.trim();
+      if (!testUrl.startsWith('https://') && !testUrl.startsWith('http://')) {
+        testUrl = 'https://' + testUrl;
+      }
+      // basic validation
+      try { new URL(testUrl); } catch(_) { throw new Error('Invalid URL format. Include https://'); }
+
+      const results = [];
+      let successes = 0;
+      let failures = 0;
+
+      for (let i = 0; i < count; i++) {
+        const start = performance.now();
+        let ok = false;
+        let status = 0;
+        let errorMsg = null;
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
+          const resp = await fetch(testUrl, { method: 'GET', signal: controller.signal, mode: 'cors' });
+          clearTimeout(timeoutId);
+          status = resp.status;
+          ok = resp.ok || (resp.status >= 200 && resp.status < 500); // consider any response as "up"
+        } catch (err) {
+          errorMsg = err.message || 'network error';
+          ok = false;
+        }
+        const end = performance.now();
+        const latencyMs = Math.round((end - start) * 10) / 10;
+
+        if (ok) {
+          successes++;
+        } else {
+          failures++;
+        }
+
+        results.push({
+          attempt: i + 1,
+          latencyMs,
+          success: ok,
+          status: status || 'error',
+          error: errorMsg || null,
+        });
+
+        // small delay between probes (to avoid flooding)
+        if (i < count - 1) {
+          await new Promise(r => setTimeout(r, 300));
+        }
+      }
+
+      // compute aggregates
+      const total = results.length;
+      const uptimePercent = total > 0 ? (successes / total) * 100 : 0;
+      const latencies = results.filter(r => r.success).map(r => r.latencyMs);
+      const avgLatency = latencies.length > 0 ? latencies.reduce((a, b) => a + b, 0) / latencies.length : null;
+      const minLatency = latencies.length > 0 ? Math.min(...latencies) : null;
+      const maxLatency = latencies.length > 0 ? Math.max(...latencies) : null;
+      const medianLatency = latencies.length > 0 ? [...latencies].sort((a,b)=>a-b)[Math.floor(latencies.length/2)] : null;
+
+      return {
+        results,
+        uptimePercent: Math.round(uptimePercent * 100) / 100,
+        avgLatency: avgLatency !== null ? Math.round(avgLatency * 100) / 100 : null,
+        minLatency,
+        maxLatency,
+        medianLatency,
+        totalProbes: total,
+        successes,
+        failures,
+      };
+    }
+
+    // render results
+    function displayResults(data) {
+      if (!data) {
+        resultContainer.innerHTML = `<div style="color:#3d5e79;">No data. Click "Run test" to start.</div>`;
+        statusBadge.textContent = 'Ready';
+        return;
+      }
+
+      const { uptimePercent, avgLatency, minLatency, maxLatency, medianLatency, totalProbes, successes, failures, results } = data;
+
+      let detailHtml = '';
+      if (results && results.length > 0) {
+        detailHtml = `<div style="margin-top: 0.8rem; border-top:1px solid #d6e2ee; padding-top:0.8rem; max-height: 180px; overflow-y: auto; font-size:0.85rem;">`;
+        results.forEach(r => {
+          const icon = r.success ? '✅' : '❌';
+          const lat = r.latencyMs.toFixed(1);
+          detailHtml += `<div style="display:flex; justify-content:space-between; padding:2px 0;"><span>${icon} probe #${r.attempt}</span><span>${lat} ms ${r.status ? 'status '+r.status : ''} ${r.error ? '· '+r.error : ''}</span></div>`;
+        });
+        detailHtml += `</div>`;
+      }
+
+      const avgDisplay = avgLatency !== null ? avgLatency.toFixed(1) + ' ms' : '—';
+      const minDisplay = minLatency !== null ? minLatency.toFixed(1) + ' ms' : '—';
+      const maxDisplay = maxLatency !== null ? maxLatency.toFixed(1) + ' ms' : '—';
+      const medDisplay = medianLatency !== null ? medianLatency.toFixed(1) + ' ms' : '—';
+
+      resultContainer.innerHTML = `
+        <div class="stat-row"><span class="stat-label">📈 Uptime (availability)</span><span class="stat-value" style="color:${uptimePercent >= 99 ? '#1d7a4b' : uptimePercent >= 90 ? '#b47d2b' : '#b13e3e'};">${uptimePercent}%</span></div>
+        <div class="stat-row"><span class="stat-label">⏱ Avg response time</span><span class="stat-value">${avgDisplay}</span></div>
+        <div class="stat-row"><span class="stat-label">⬇ Min / ⬆ Max</span><span class="stat-value">${minDisplay} / ${maxDisplay}</span></div>
+        <div class="stat-row"><span class="stat-label">📊 Median latency</span><span class="stat-value">${medDisplay}</span></div>
+        <div class="stat-row"><span class="stat-label">✔ Success / ❌ Fail</span><span class="stat-value">${successes} / ${failures}</span></div>
+        ${detailHtml}
+      `;
+
+      statusBadge.textContent = `${totalProbes} probes · ${uptimePercent}% uptime`;
+    }
+
+    // main test trigger
+    async function performTest() {
+      const url = apiUrlInput.value.trim();
+      const count = parseInt(sampleCountSelect.value, 10) || 5;
+
+      // update UI
+      statusBadge.textContent = '⏳ testing …';
+      runBtn.disabled = true;
+      runBtn.textContent = '⏳ Testing…';
+      resultContainer.innerHTML = `<div style="color:#1d3b53;">⏳ Sending ${count} probes to <strong>${url.length > 50 ? url.slice(0,50)+'…' : url}</strong> …</div>`;
+
+      // report event (if endpoint configured)
+      reportEvent('api_uptime_test_started', { url: url, probes: count });
+
+      try {
+        const data = await runLatencyTest(url, count);
+        displayResults(data);
+        // report success
+        reportEvent('api_uptime_test_completed', { url, probes: count, uptime: data.uptimePercent, avgLatency: data.avgLatency });
+        eventDummy.textContent = `📡 last test: ${data.uptimePercent}% uptime`;
+      } catch (err) {
+        resultContainer.innerHTML = `<div style="color:#b13e3e;">⚠️ Error: ${err.message || 'unknown'}</div>`;
+        statusBadge.textContent = 'Error';
+        reportEvent('api_uptime_test_error', { url, error: err.message });
+        eventDummy.textContent = '📡 error';
+      } finally {
+        runBtn.disabled = false;
+        runBtn.textContent = '▶ Run test';
+      }
+    }
+
+    // clear
+    function clearResults() {
+      resultContainer.innerHTML = `<div style="color:#3d5e79;">Results cleared. Click "Run test" to start.</div>`;
+      statusBadge.textContent = 'Ready';
+      eventDummy.textContent = '📡 idle';
+      reportEvent('api_uptime_clear', {});
+    }
+
+    // event listeners
+    runBtn.addEventListener('click', performTest);
+    clearBtn.addEventListener('click', clearResults);
+
+    // initial display
+    clearResults();
+
+    // optional: run on enter key
+    apiUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        performTest();
+      }
+    });
+
+    // report page view (anonymized)
+    reportEvent('page_view', { page: 'api-uptime-calculator' });
+    eventDummy.textContent = '📡 metrics active';
+
+  })();
+</script>
+
+<!-- invisible placeholder for ORGANISM_METRICS_ENDPOINT (set via window) -->
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
